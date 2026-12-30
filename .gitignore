@@ -1,0 +1,9 @@
+# dados de quem usa: nunca vao para o GitHub
+controle_pro*.db*
+copias_seguranca/
+arquivos_notas/
+fotos_materiais/
+
+.venv/
+__pycache__/
+*.mp4

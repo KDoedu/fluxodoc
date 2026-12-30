@@ -1,0 +1,37 @@
+name: Testar instalação
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Rodar o abrir.bat como uma pessoa faria
+        shell: cmd
+        run: call abrir.bat exemplo naoabrir
+      - name: Abrir o servidor e ver se responde
+        shell: pwsh
+        run: |
+          $p = Start-Process -PassThru -NoNewWindow .venv\Scripts\python.exe "-m streamlit run app.py --server.headless true --server.port 8599"
+          $ok = $false
+          foreach ($i in 1..30) { Start-Sleep 2; try { if ((Invoke-WebRequest http://127.0.0.1:8599/_stcore/health -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {} }
+          Stop-Process $p -Force
+          if (-not $ok) { throw "o app nao abriu" }
+          "o app abriu"
+      - name: Abrir todas as telas
+        run: .venv\Scripts\python.exe -X utf8 testes\testar_tudo.py
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --break-system-packages -r requirements.txt && python3 testes/testar_tudo.py
